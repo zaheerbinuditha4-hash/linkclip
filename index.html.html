@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkClip – URL to Short Video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #7c5af3;
+    --accent2: #b07ef8;
+    --accent-glow: rgba(124,90,243,0.3);
+    --text: #f0eeff;
+    --muted: #888899;
+    --success: #4ade80;
+    --warning: #f59e0b;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(124,90,243,0.12); top: -200px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(176,126,248,0.08); bottom: -150px; left: -100px; }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 760px; margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 72px;
+  }
+
+  .logo {
+    font-family: var(--font-head);
+    font-size: 20px; font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .badge {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+    padding: 4px 10px; border-radius: 20px;
+    background: rgba(124,90,243,0.15);
+    border: 1px solid rgba(124,90,243,0.3);
+    color: var(--accent2);
+    text-transform: uppercase;
+  }
+
+  .hero { text-align: center; margin-bottom: 52px; }
+
+  .eyebrow {
+    font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent2); font-weight: 500; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .eyebrow::before, .eyebrow::after {
+    content: ''; flex: 1; max-width: 40px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent2));
+  }
+  .eyebrow::after { background: linear-gradient(90deg, var(--accent2), transparent); }
+
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(36px, 6vw, 60px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 18px;
+  }
+
+  .h1-accent {
+    background: linear-gradient(135deg, #fff 0%, var(--accent2) 60%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    font-size: 16px; color: var(--muted); font-weight: 300;
+    line-height: 1.6; max-width: 480px; margin: 0 auto;
+  }
+
+  /* INPUT CARD */
+  .input-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 28px;
+    transition: border-color 0.3s;
+  }
+  .input-card:focus-within { border-color: rgba(124,90,243,0.5); }
+
+  .input-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); margin-bottom: 10px; font-weight: 500;
+  }
+
+  .url-row {
+    display: flex; gap: 10px; align-items: stretch;
+  }
+
+  .url-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-family: var(--font-body);
+    font-size: 14px; color: var(--text);
+    outline: none; transition: border-color 0.2s;
+  }
+  .url-input::placeholder { color: #555566; }
+  .url-input:focus { border-color: rgba(124,90,243,0.5); }
+
+  .btn-convert {
+    padding: 14px 24px;
+    background: var(--accent);
+    color: #fff; border: none; border-radius: 12px;
+    font-family: var(--font-head); font-size: 14px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px var(--accent-glow);
+  }
+  .btn-convert:hover { background: #9470ff; box-shadow: 0 6px 28px rgba(124,90,243,0.45); }
+  .btn-convert:active { transform: scale(0.97); }
+  .btn-convert:disabled { background: #3a3a55; box-shadow: none; cursor: not-allowed; }
+
+  /* SETTINGS */
+  .settings-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px; margin-top: 20px;
+  }
+
+  .setting-group label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); display: block; margin-bottom: 6px; font-weight: 500;
+  }
+
+  .setting-group select {
+    width: 100%; padding: 10px 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: var(--font-body); font-size: 13px;
+    outline: none; cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888899' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+    padding-right: 28px;
+    transition: border-color 0.2s;
+  }
+  .setting-group select:focus { border-color: rgba(124,90,243,0.5); }
+
+  /* PROGRESS */
+  .progress-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 28px;
+    display: none;
+  }
+  .progress-card.visible { display: block; }
+
+  .progress-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .progress-title { font-family: var(--font-head); font-size: 15px; font-weight: 700; }
+  .progress-pct { font-size: 13px; color: var(--accent2); font-weight: 500; }
+
+  .step-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .step {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 16px;
+    background: var(--surface2); border-radius: 12px;
+    border: 1px solid var(--border);
+    transition: border-color 0.3s, opacity 0.3s;
+  }
+  .step.done { border-color: rgba(74,222,128,0.3); }
+  .step.active { border-color: rgba(124,90,243,0.4); }
+  .step.waiting { opacity: 0.4; }
+
+  .step-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .step.done .step-icon { background: rgba(74,222,128,0.15); color: var(--success); }
+  .step.active .step-icon { background: rgba(124,90,243,0.2); color: var(--accent2); }
+  .step.waiting .step-icon { background: var(--surface); color: var(--muted); }
+
+  .step-info { flex: 1; }
+  .step-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .step-detail { font-size: 11px; color: var(--muted); }
+
+  .step-spinner {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid rgba(124,90,243,0.2);
+    border-top-color: var(--accent2);
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+  .step.active .step-spinner { display: block; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .track-bar {
+    height: 3px; background: var(--surface2);
+    border-radius: 2px; margin-bottom: 24px; overflow: hidden;
+  }
+  .track-fill {
+    height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.6s ease;
+  }
+
+  /* RESULT CARD */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid rgba(74,222,128,0.25);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 28px;
+    display: none;
+  }
+  .result-card.visible { display: block; }
+
+  .result-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+  }
+  .success-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 12px rgba(74,222,128,0.5);
+    flex-shrink: 0;
+  }
+  .result-title { font-family: var(--font-head); font-size: 16px; font-weight: 700; }
+
+  .video-preview {
+    width: 100%; height: 220px;
+    background: var(--surface2);
+    border-radius: 14px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px; cursor: pointer;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .video-preview:hover { border-color: var(--border2); }
+
+  .play-ring {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: rgba(124,90,243,0.25);
+    border: 2px solid rgba(124,90,243,0.5);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .video-preview:hover .play-ring { transform: scale(1.08); background: rgba(124,90,243,0.35); }
+
+  .play-icon {
+    width: 0; height: 0;
+    border-top: 11px solid transparent;
+    border-bottom: 11px solid transparent;
+    border-left: 18px solid var(--accent2);
+    margin-left: 4px;
+  }
+
+  .preview-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--accent); color: #fff;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+    padding: 4px 10px; border-radius: 6px;
+  }
+
+  .waveform {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 3px;
+  }
+  .wave-bar {
+    width: 3px; border-radius: 2px; background: rgba(124,90,243,0.5);
+    animation: wave 1.2s ease-in-out infinite;
+  }
+  .wave-bar:nth-child(1) { height: 8px; animation-delay: 0s; }
+  .wave-bar:nth-child(2) { height: 16px; animation-delay: 0.15s; }
+  .wave-bar:nth-child(3) { height: 24px; animation-delay: 0.3s; }
+  .wave-bar:nth-child(4) { height: 18px; animation-delay: 0.45s; }
+  .wave-bar:nth-child(5) { height: 12px; animation-delay: 0.6s; }
+  .wave-bar:nth-child(6) { height: 20px; animation-delay: 0.75s; }
+  .wave-bar:nth-child(7) { height: 10px; animation-delay: 0.9s; }
+  @keyframes wave { 0%, 100% { opacity: 0.4; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.5); } }
+
+  .meta-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;
+  }
+  .meta-item {
+    background: var(--surface2); border-radius: 10px; border: 1px solid var(--border);
+    padding: 12px 14px; text-align: center;
+  }
+  .meta-val { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: var(--accent2); }
+  .meta-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-top: 2px; }
+
+  .action-row { display: flex; gap: 10px; }
+  .btn-primary {
+    flex: 1; padding: 13px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 12px;
+    font-family: var(--font-head); font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+  .btn-primary:hover { background: #9470ff; }
+
+  .btn-ghost {
+    padding: 13px 20px;
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border2); border-radius: 12px;
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+
+  /* FEATURES */
+  .features {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    margin-top: 12px;
+  }
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .feature-card:hover { border-color: var(--border2); }
+  .feature-icon {
+    font-size: 20px; margin-bottom: 12px;
+  }
+  .feature-name {
+    font-family: var(--font-head); font-size: 13px; font-weight: 700;
+    margin-bottom: 6px; color: var(--text);
+  }
+  .feature-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* HISTORY */
+  .history-section { margin-top: 36px; }
+  .section-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--muted); font-weight: 500; margin-bottom: 14px;
+  }
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .history-item:hover { border-color: var(--border2); }
+  .history-thumb {
+    width: 40px; height: 28px; border-radius: 6px;
+    background: var(--surface2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; flex-shrink: 0;
+    overflow: hidden;
+  }
+  .history-info { flex: 1; min-width: 0; }
+  .history-url { font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .history-dur {
+    font-size: 11px; color: var(--accent2); font-weight: 500;
+    background: rgba(124,90,243,0.12); border: 1px solid rgba(124,90,243,0.2);
+    padding: 2px 8px; border-radius: 6px; flex-shrink: 0;
+  }
+
+  .error-msg {
+    background: rgba(226,75,74,0.1); border: 1px solid rgba(226,75,74,0.3);
+    color: #f99; border-radius: 10px; padding: 12px 16px;
+    font-size: 13px; margin-top: 12px; display: none;
+  }
+  .error-msg.visible { display: block; }
+
+  @media (max-width: 560px) {
+    .settings-row { grid-template-columns: 1fr 1fr; }
+    .features { grid-template-columns: 1fr; }
+    .meta-grid { grid-template-columns: repeat(3, 1fr); }
+    .url-row { flex-direction: column; }
+    .btn-convert { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="container">
+  <nav>
+    <div class="logo">LinkClip</div>
+    <div class="badge">Beta</div>
+  </nav>
+
+  <div class="hero">
+    <div class="eyebrow">AI-Powered Converter</div>
+    <h1><span class="h1-accent">Any link.<br>Instant video.</span></h1>
+    <p class="subtitle">Paste any URL — article, blog post, or webpage — and get a punchy short video in seconds.</p>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div class="input-card">
+    <div class="input-label">Paste your link</div>
+    <div class="url-row">
+      <input type="text" class="url-input" id="urlInput" placeholder="https://example.com/article..." />
+      <button class="btn-convert" id="convertBtn" onclick="startConversion()">Convert →</button>
+    </div>
+    <div class="error-msg" id="errorMsg">Please enter a valid URL starting with http:// or https://</div>
+    <div class="settings-row">
+      <div class="setting-group">
+        <label>Duration</label>
+        <select id="durSelect">
+          <option value="30">30 seconds</option>
+          <option value="60" selected>60 seconds</option>
+          <option value="90">90 seconds</option>
+          <option value="120">2 minutes</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label>Style</label>
+        <select id="styleSelect">
+          <option value="modern">Modern</option>
+          <option value="minimal" selected>Minimal</option>
+          <option value="bold">Bold</option>
+          <option value="news">News</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label>Format</label>
+        <select id="fmtSelect">
+          <option value="9:16" selected>9:16 Reel</option>
+          <option value="1:1">1:1 Square</option>
+          <option value="16:9">16:9 Wide</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS CARD -->
+  <div class="progress-card" id="progressCard">
+    <div class="progress-header">
+      <div class="progress-title">Converting your link…</div>
+      <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+    <div class="track-bar"><div class="track-fill" id="trackFill" style="width:0%"></div></div>
+    <div class="step-list" id="stepList"></div>
+  </div>
+
+  <!-- RESULT CARD -->
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <div class="success-dot"></div>
+      <div class="result-title">Your video is ready!</div>
+    </div>
+    <div class="video-preview" onclick="playPreview()">
+      <div class="play-ring"><div class="play-icon"></div></div>
+      <div class="preview-badge" id="previewBadge">60s</div>
+      <div class="waveform">
+        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+      </div>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item"><div class="meta-val" id="metaDur">60s</div><div class="meta-lbl">Duration</div></div>
+      <div class="meta-item"><div class="meta-val" id="metaFormat">9:16</div><div class="meta-lbl">Format</div></div>
+      <div class="meta-item"><div class="meta-val" id="metaSize">4.2 MB</div><div class="meta-lbl">File size</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn-primary" onclick="downloadVideo()">⬇ Download Video</button>
+      <button class="btn-ghost" onclick="shareVideo()">Share</button>
+      <button class="btn-ghost" onclick="resetApp()">New</button>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-name">Lightning Fast</div>
+      <div class="feature-desc">AI extracts key content and generates video in under 60 seconds.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎨</div>
+      <div class="feature-name">Multiple Styles</div>
+      <div class="feature-desc">Choose from modern, bold, minimal or news broadcast templates.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📱</div>
+      <div class="feature-name">Any Format</div>
+      <div class="feature-desc">Export as Reels, TikTok, Stories, or widescreen YouTube.</div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="history-section">
+    <div class="section-label">Recent Conversions</div>
+    <div class="history-list" id="historyList">
+      <div class="history-item" onclick="reuseHistory('https://techcrunch.com/ai-revolution-2025')">
+        <div class="history-thumb">📰</div>
+        <div class="history-info">
+          <div class="history-url">techcrunch.com/ai-revolution-2025</div>
+          <div class="history-meta">Modern · 9:16 · 2 min ago</div>
+        </div>
+        <div class="history-dur">60s</div>
+      </div>
+      <div class="history-item" onclick="reuseHistory('https://medium.com/startup-growth-tips')">
+        <div class="history-thumb">✍️</div>
+        <div class="history-info">
+          <div class="history-url">medium.com/startup-growth-tips</div>
+          <div class="history-meta">Bold · 1:1 · 18 min ago</div>
+        </div>
+        <div class="history-dur">90s</div>
+      </div>
+      <div class="history-item" onclick="reuseHistory('https://bbc.com/news/technology')">
+        <div class="history-thumb">📺</div>
+        <div class="history-info">
+          <div class="history-url">bbc.com/news/technology</div>
+          <div class="history-meta">News · 16:9 · 1 hr ago</div>
+        </div>
+        <div class="history-dur">30s</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS = [
+  { name: 'Fetching page content', detail: 'Reading the URL…', icon: '🔗', dur: 1200 },
+  { name: 'Extracting key points', detail: 'AI summarizing content…', icon: '🧠', dur: 1800 },
+  { name: 'Writing script', detail: 'Crafting the narrative…', icon: '✍️', dur: 1400 },
+  { name: 'Generating visuals', detail: 'Creating scenes…', icon: '🎨', dur: 2200 },
+  { name: 'Adding voiceover', detail: 'AI narration…', icon: '🎙️', dur: 1600 },
+  { name: 'Finalizing video', detail: 'Rendering output…', icon: '🎬', dur: 1000 },
+];
+
+let converting = false;
+
+function isValidUrl(url) {
+  try { const u = new URL(url); return u.protocol === 'http:' || u.protocol === 'https:'; }
+  catch { return false; }
+}
+
+function startConversion() {
+  if (converting) return;
+  const url = document.getElementById('urlInput').value.trim();
+  const err = document.getElementById('errorMsg');
+  err.classList.remove('visible');
+
+  if (!url || !isValidUrl(url)) {
+    err.classList.add('visible');
+    return;
+  }
+
+  converting = true;
+  document.getElementById('convertBtn').disabled = true;
+  document.getElementById('resultCard').classList.remove('visible');
+
+  const dur = document.getElementById('durSelect').value;
+  const fmt = document.getElementById('fmtSelect').value;
+
+  document.getElementById('previewBadge').textContent = dur + 's';
+  document.getElementById('metaDur').textContent = dur + 's';
+  document.getElementById('metaFormat').textContent = fmt;
+  const sz = (parseFloat(dur) * 0.07).toFixed(1);
+  document.getElementById('metaSize').textContent = sz + ' MB';
+
+  buildStepUI();
+  document.getElementById('progressCard').classList.add('visible');
+  runSteps(0);
+}
+
+function buildStepUI() {
+  const list = document.getElementById('stepList');
+  list.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'step waiting';
+    div.id = 'step-' + i;
+    div.innerHTML = `
+      <div class="step-icon">${s.icon}</div>
+      <div class="step-info">
+        <div class="step-name">${s.name}</div>
+        <div class="step-detail">${s.detail}</div>
+      </div>
+      <div class="step-spinner"></div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function runSteps(idx) {
+  if (idx >= STEPS.length) {
+    finish(); return;
+  }
+  const el = document.getElementById('step-' + idx);
+  el.className = 'step active';
+
+  const pct = Math.round((idx / STEPS.length) * 100);
+  updateProgress(pct);
+
+  setTimeout(() => {
+    el.className = 'step done';
+    el.querySelector('.step-icon').textContent = '✅';
+    updateProgress(Math.round(((idx + 1) / STEPS.length) * 100));
+    runSteps(idx + 1);
+  }, STEPS[idx].dur);
+}
+
+function updateProgress(pct) {
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('trackFill').style.width = pct + '%';
+}
+
+function finish() {
+  setTimeout(() => {
+    updateProgress(100);
+    document.getElementById('progressCard').classList.remove('visible');
+    document.getElementById('resultCard').classList.add('visible');
+    document.getElementById('convertBtn').disabled = false;
+    converting = false;
+
+    const url = document.getElementById('urlInput').value.trim();
+    const dur = document.getElementById('durSelect').value;
+    const style = document.getElementById('styleSelect').options[document.getElementById('styleSelect').selectedIndex].text;
+    const fmt = document.getElementById('fmtSelect').value;
+    addHistory(url, dur, style, fmt);
+  }, 400);
+}
+
+function addHistory(url, dur, style, fmt) {
+  const list = document.getElementById('historyList');
+  const domain = new URL(url).hostname.replace('www.', '');
+  const emojis = { 'tech': '💻', 'medium': '✍️', 'news': '📺', 'default': '🔗' };
+  const em = url.includes('tech') ? '💻' : url.includes('medium') ? '✍️' : url.includes('news') || url.includes('bbc') ? '📺' : '🔗';
+
+  const item = document.createElement('div');
+  item.className = 'history-item';
+  item.innerHTML = `
+    <div class="history-thumb">${em}</div>
+    <div class="history-info">
+      <div class="history-url">${domain + '/' + url.split('/').pop()}</div>
+      <div class="history-meta">${style} · ${fmt} · Just now</div>
+    </div>
+    <div class="history-dur">${dur}s</div>
+  `;
+  item.onclick = () => reuseHistory(url);
+  list.insertBefore(item, list.firstChild);
+  if (list.children.length > 5) list.removeChild(list.lastChild);
+}
+
+function reuseHistory(url) {
+  document.getElementById('urlInput').value = url;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function playPreview() {
+  const btn = document.querySelector('.play-ring');
+  btn.style.transform = 'scale(0.95)';
+  setTimeout(() => btn.style.transform = '', 150);
+  alert('▶ Preview playing – in production this opens the generated video.');
+}
+
+function downloadVideo() {
+  const url = document.getElementById('urlInput').value;
+  const dur = document.getElementById('durSelect').value;
+  alert('⬇ Downloading ' + dur + 's video generated from:\n' + url + '\n\n(In production, this triggers a real file download)');
+}
+
+function shareVideo() {
+  if (navigator.share) {
+    navigator.share({ title: 'My LinkClip Video', text: 'Check out this short video I made with LinkClip!' });
+  } else {
+    navigator.clipboard.writeText('https://linkclip.app/share/abc123').then(() => alert('Share link copied to clipboard!'));
+  }
+}
+
+function resetApp() {
+  document.getElementById('resultCard').classList.remove('visible');
+  document.getElementById('progressCard').classList.remove('visible');
+  document.getElementById('urlInput').value = '';
+  document.getElementById('errorMsg').classList.remove('visible');
+}
+
+document.getElementById('urlInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') startConversion();
+});
+</script>
+</body>
+</html>
